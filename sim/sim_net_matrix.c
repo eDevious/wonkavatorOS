@@ -1,4 +1,5 @@
 #include "wonk_platform.h"
+#include <stdlib.h> // ADD THIS
 
 void sim_net_matrix(void){
     wonk_println("[SIM-NET] 11x11 latency matrix");
