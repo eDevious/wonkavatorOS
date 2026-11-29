@@ -19,6 +19,7 @@ static void u32_to_ip(uint32_t u, char* out){
 }
 
 void carpet_bomb(const char* subnet){
+    if(!subnet){ wonk_println("Usage: carpet <net>"); return; }
     wonk_print(" [CARPET BOMB] Target: "); wonk_println(subnet);
     
     char ip_str[IP_BUF_SIZE];
