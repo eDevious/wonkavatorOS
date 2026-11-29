@@ -1,55 +1,55 @@
 #!/bin/bash
+set -e
+
+echo "Generating Makefile for wonkavatorOS 0.9.1-ADMIRALTY"
+
 cat > Makefile << 'EOF'
 CC = gcc
-CROSS_ARM = arm-none-eabi-gcc
-HOST_CFLAGS = -std=c17 -Wall -O2 -I./include -pthread
-BM_CFLAGS = -std=c17 -Wall -O2 -I./include -ffreestanding -nostdlib
+ARM_CC = arm-none-eabi-gcc
+ARM_OBJCOPY = arm-none-eabi-objcopy
+CFLAGS = -std=c17 -Wall -O2 -I./include -pthread
+ARM_CFLAGS = -std=c17 -Wall -O2 -I./include -ffreestanding -nostdlib
+LDFLAGS = -pthread
 
-# Directories for objects so they don't collide
-OBJDIR_HOST = build_host
-OBJDIR_BM = build_bare
+BUILD_HOST = build_host
+BUILD_BARE = build_bare
 
-SRC_HOST = $(wildcard src/*.c) $(wildcard src/leviathan/*.c) $(wildcard sim/*.c) src/kernels/hybrid.c src/platform_host.c
-OBJ_HOST = $(patsubst %.c,$(OBJDIR_HOST)/%.o,$(SRC_HOST))
-BIN = wonkavator
+SRC = $(wildcard src/*.c) $(wildcard src/kernels/*.c) $(wildcard src/leviathan/*.c) $(wildcard sim/*.c)
+HOST_OBJ = $(patsubst %.c,$(BUILD_HOST)/%.o,$(SRC))
+HOST_OBJ := $(filter-out $(BUILD_HOST)/src/platform_bare.o,$(HOST_OBJ)) # remove bare from host
 
-SRC_BM = stage0/stage0-arm.S src/kernels/hybrid.c src/platform_bare.c $(wildcard sim/*.c)
-OBJ_BM = $(patsubst %.c,$(OBJDIR_BM)/%.o,$(SRC_BM))
-OBJ_BM := $(patsubst %.S,$(OBJDIR_BM)/%.o,$(OBJ_BM))
-BIN_BM = wonkavator.bin
+BARE_SRC = src/kernels/hybrid.c src/platform_bare.c sim/sim_mcu.c sim/sim_net.c sim/sim_net_matrix.c sim/sim_node.c
+BARE_OBJ = $(patsubst %.c,$(BUILD_BARE)/%.o,$(BARE_SRC))
+BARE_OBJ += $(BUILD_BARE)/stage0/stage0-arm.o
 
-all: host stage0
-host: $(BIN)
+all: wonkavator wonkavator-arm.bin
 
-$(BIN): $(OBJ_HOST)
-	@mkdir -p $(@D)
-	$(CC) $^ -o $@
+wonkavator: $(HOST_OBJ)
+	$(CC) $^ -o $@ $(LDFLAGS)
 
-stage0: $(BIN_BM)
-	@echo "[STAGE0] Baremetal ARM binary ready: wonkavator-arm.bin"
+wonkavator-arm.bin: wonkavator.bin
+	$(ARM_OBJCOPY) -O binary $< $@
 
-$(BIN_BM): $(OBJ_BM)
-	$(CROSS_ARM) -nostdlib -nostartfiles -T linker.ld $^ -o $@
-	objcopy -O binary $@ wonkavator-arm.bin
+wonkavator.bin: $(BARE_OBJ) linker.ld
+	$(ARM_CC) -nostdlib -nostartfiles -T linker.ld $^ -o $@
 
-# Host compile rule
-$(OBJDIR_HOST)/%.o: %.c
+$(BUILD_HOST)/%.o: %.c
 	@mkdir -p $(dir $@)
-	$(CC) $(HOST_CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@
 
-# Baremetal compile rule
-$(OBJDIR_BM)/%.o: %.c
+$(BUILD_BARE)/%.o: %.c
 	@mkdir -p $(dir $@)
-	$(CROSS_ARM) $(BM_CFLAGS) -c $< -o $@
+	$(ARM_CC) $(ARM_CFLAGS) -c $< -o $@
 
-$(OBJDIR_BM)/%.o: %.S
+$(BUILD_BARE)/stage0/%.o: stage0/%.S
 	@mkdir -p $(dir $@)
-	$(CROSS_ARM) -c $< -o $@
+	$(ARM_CC) -c $< -o $@
 
 clean:
-	rm -rf $(OBJDIR_HOST) $(OBJDIR_BM) $(BIN) *.bin
+	rm -rf $(BUILD_HOST) $(BUILD_BARE) wonkavator wonkavator.bin wonkavator-arm.bin
 
-.PHONY: all host stage0 clean
+.PHONY: all clean
 EOF
-chmod +x gen_makefile.sh
-echo "[GEN] Makefile v1.1 - Separated obj dirs"
+
+chmod +x Makefile
+echo "Makefile generated. Run: make clean && make"
