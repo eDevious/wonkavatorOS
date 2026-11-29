@@ -1,10 +1,14 @@
-#ifdef _WIN32
+#include <stdio.h>
+#include <winsock2.h>
 #include "platform.h"
-int platform_init(void){
+
+void platform_init(void){
     WSADATA wsa;
-    return WSAStartup(MAKEWORD(2,2), &wsa);
+    WSAStartup(MAKEWORD(2,2), &wsa);
+    printf("[PLATFORM-WIN] Init\n");
 }
+
 void platform_cleanup(void){
     WSACleanup();
+    printf("[PLATFORM-WIN] Cleanup\n");
 }
-#endif
