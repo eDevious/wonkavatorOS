@@ -1,5 +1,6 @@
 #include "wonk_platform.h"
-#include <stdlib.h> // ADD THIS LINE
+#include "sim.h"        // ADD THIS
+#include <stdlib.h>
 
 void net_analyze(void){
     wonk_println("[LEVI-NET] Interfaces + Latency Matrix");
