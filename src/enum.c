@@ -1,15 +1,24 @@
 #include "kernel.h"
-#include "wonk_platform.h"
-#include "kernel.h"
-#include <stdlib.h>
 
 void enum_print_all(void){
-    wonk_println("[ENUM] System enumeration");
-    #ifndef __ARM__
-    system("grep 'processor' /proc/cpuinfo | wc -l | xargs -I {} echo '  [CPU] {} cores'");
-    system("uname -s -r | xargs -I {} echo '  [OS] {}'");
-    #else
-    wonk_println("  [CPU] ARMv7 Generic");
-    wonk_println("  [OS] Wonkavator Baremetal");
-    #endif
+    wonk_println("[ENUM] Starting full system enumeration");
+    wonk_println("----------------------------------------");
+    
+    wonk_println("[IP]");
+    ip_enum();
+    
+    wonk_println("[MCU]");
+    mcu_enum();
+    
+    wonk_println("[HW]");
+    hw_analysis();
+    
+    wonk_println("[NET]");
+    net_analysis();
+    
+    wonk_println("[GENERAL]");
+    general_enum();
+    
+    wonk_println("----------------------------------------");
+    wonk_println("[ENUM] Complete");
 }
