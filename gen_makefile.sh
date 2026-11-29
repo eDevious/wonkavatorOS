@@ -2,8 +2,8 @@
 cat > Makefile << 'EOF'
 CC = gcc
 CROSS_ARM = arm-none-eabi-gcc
-CFLAGS = -std=c17 -Wall -O2 -I./include -ffreestanding -nostdlib
 HOST_CFLAGS = -std=c17 -Wall -O2 -I./include -pthread
+BM_CFLAGS = -std=c17 -Wall -O2 -I./include -ffreestanding -nostdlib
 
 SRC_HOST = $(wildcard src/*.c) $(wildcard src/leviathan/*.c) $(wildcard sim/*.c) src/kernels/hybrid.c src/platform_host.c
 OBJ_HOST = $(SRC_HOST:.c=.o)
@@ -24,11 +24,16 @@ stage0: $(BIN_BM)
 	@echo "[STAGE0] Baremetal ARM binary ready: wonkavator-arm.bin"
 
 $(BIN_BM): $(OBJ_BM)
-	$(CROSS_ARM) -T linker.ld $(OBJ_BM) -o $@
+	$(CROSS_ARM) -nostdlib -nostartfiles -T linker.ld $(OBJ_BM) -o $@
 	objcopy -O binary $@ wonkavator-arm.bin
 
-%.o: %.c
+# Host objects
+$(OBJ_HOST): %.o: %.c
 	$(CC) $(HOST_CFLAGS) -c $< -o $@
+
+# Baremetal objects  
+$(OBJ_BM): %.o: %.c
+	$(CROSS_ARM) $(BM_CFLAGS) -c $< -o $@
 
 %.o: %.S
 	$(CROSS_ARM) -c $< -o $@
@@ -38,4 +43,3 @@ clean:
 .PHONY: all host stage0 clean
 EOF
 chmod +x gen_makefile.sh
-echo "[GEN] All Linobot files generated"
