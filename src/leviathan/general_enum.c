@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <sys/utsname.h>
 
-void general_enum(void){
+void enum_print_all(void){
     wonk_println("[ENUM] Full System Enumeration");
     wonk_println("=================================");
     
@@ -13,16 +13,16 @@ void general_enum(void){
     
     printf("Hostname:  ");
     fflush(stdout);
-    system("hostname");
+    (void)system("hostname");
     
     wonk_println("Interfaces:");
-    system("ip -o -4 addr show 2>/dev/null | awk '{print \"  \"$2\": \"$4}'");
+    (void)system("ip -o -4 addr show 2>/dev/null | awk '{print \"  \"$2\": \"$4}'");
     
     wonk_println("Top Processes:");
-    system("ps -eo pid,user,%cpu,%mem,cmd --sort=-%cpu | head -11");
+    (void)system("ps -eo pid,user,%cpu,%mem,cmd --sort=-%cpu | head -11");
     
     wonk_println("Listening Ports:");
-    system("ss -tuln 2>/dev/null");
+    (void)system("ss -tuln 2>/dev/null");
     
     wonk_println("=================================");
 }
