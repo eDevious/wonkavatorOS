@@ -1,17 +1,11 @@
 #!/bin/bash
 set -e
-
 echo "[GEN] Generating Makefile for wonkavator-0.9.1-admiralty"
 
 cat > Makefile << 'EOF'
 CC = gcc
 CFLAGS = -std=c17 -Wall -O2 -I./include -pthread
 LDFLAGS = -pthread
-
-# Auto-detect OS for iphlpapi on windows/mingw
-ifeq ($(OS),Windows_NT)
-LDFLAGS += -lws2_32 -liphlpapi
-endif
 
 SRC = $(wildcard src/*.c) \
       $(wildcard kernels/*.c) \
@@ -43,4 +37,3 @@ EOF
 
 chmod +x Makefile
 echo "[GEN] Done. Run: make"
-echo "[GEN] Then run: ./wonkavator"
