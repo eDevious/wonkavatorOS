@@ -1,4 +1,6 @@
-#include "platform.h"
-void hybrid_init(void){
-    printf("[HYBRID] Kernel loaded. C17 mode.\n");
+#include <stdio.h>
+#include "orchestrator.h"
+
+void hybrid_kernel_init(void){
+    printf("[KERNEL] Hybrid Scheduler Online\n");
 }
