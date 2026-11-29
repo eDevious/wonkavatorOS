@@ -1,6 +1,6 @@
 #!/bin/bash
 echo "CC = gcc" > Makefile
-echo "CFLAGS = -std=c17 -Wall -O2 -I./include -pthread" >> Makefile
+echo "CFLAGS = -std=c17 -Wall -Wextra -Werror -pedantic -O2 -I./include -pthread" >> Makefile
 echo "BUILD_DIR = build_host" >> Makefile
 echo "TARGET = wonkavator" >> Makefile
 echo "" >> Makefile
@@ -20,4 +20,4 @@ clean:
 .PHONY: clean
 EOF
 chmod +x gen_makefile.sh
-echo "[GEN] Makefile regenerated"
+echo "[GEN] Makefile regenerated with -Werror"
