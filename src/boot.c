@@ -1,5 +1,5 @@
 #include "wonk_platform.h"
-#include "kernel.h" // ADD THIS
+#include "kernel.h"
 
 void boot_sequence(void){
     wonk_println("[BOOT] Starting enumeration sequence");
