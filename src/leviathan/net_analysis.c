@@ -1,8 +1,17 @@
 #include "kernel.h"
 #include <stdio.h>
-#include <stdlib.h>
+#include <unistd.h>
 
-void net_analysis(void){
-    wonk_println("[NET]");
-    system("ip route 2>/dev/null || route -n 2>/dev/null || echo 'No route tool found'");
+void matrix_scan(void){
+    wonk_println("[MATRIX] Scanning LAN for Wonkavator nodes");
+    (void)system("arp -a 2>/dev/null | grep -i wonk || echo '  No nodes found'");
+    wonk_println("[MATRIX] Scan complete");
+}
+
+void matrix_watch(void){
+    wonk_println("[MATRIX] Live watch every 5s. Ctrl+C to stop");
+    while(1){
+        matrix_scan();
+        sleep(5);
+    }
 }
