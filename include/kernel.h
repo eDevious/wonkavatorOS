@@ -1,25 +1,20 @@
 #pragma once
 #include <stdint.h>
 
-// core
 void boot_sequence(void);
 void wonk_kernel_init(void);
 void enum_print_all(void);
-
-// cli 0.9.2
 void cli_loop(void);
 void cmd_help(void);
 void cmd_scan(const char* target);
 
-// platform io
 void wonk_uart_init(void);
 void wonk_print(const char* s);
 void wonk_println(const char* s);
 void wonk_hex32(uint32_t v);
+void wonk_hex16(uint16_t v);
 
-// leviathan modules
 void fw_probe(const char* target);
-void fw_probe_deep(const char* target);
 void port_scan(const char* target);
 void ip_enum(void);
 void mcu_enum(void);
