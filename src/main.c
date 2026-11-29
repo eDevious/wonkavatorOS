@@ -17,7 +17,7 @@ void print_banner(void){
     printf("    \\  /\\  / (_) | | (_| (_) | | | | | |  __/ |_|\n");
     printf("     \\/  \\/ \\___/|_|\\___\\___/|_| |_| |_|\\___| (_)\n");
     printf("\033[1;33m"); // yellow
-    printf("           WONKAVATOR v0.9.1-ADMIRALTY\n");
+    printf("           WONKAVATOR v0.9.2-ADMIRALTY\n");
     printf("        11-NODE ORCHESTRATOR + LEVIATHAN\n");
     printf("\033[0m"); // reset
     printf("===============================================\n");
@@ -50,7 +50,7 @@ int main(int argc, char* argv[]){
         if(strcmp(argv[1], "enum") == 0){ enum_print_all(); goto cleanup; }
         if(strcmp(argv[1], "recon") == 0) goto boot_seq;
         if(strcmp(argv[1], "ip") == 0){ ip_enumerate(); goto cleanup; }
-        if(strcmp(argv[1], "hw") == 0){ hw_analyze(); goto cleanup; }
+        if(strcmp(argv[1], "hw") == 0){ hw_analyze(NULL); goto cleanup; }
         if(strcmp(argv[1], "mcu") == 0){ mcu_enumerate(NULL,0); goto cleanup; }
         if(strcmp(argv[1], "fw") == 0){ fw_probe(); goto cleanup; }
         if(strcmp(argv[1], "orch") == 0){ orchestrator_init(); goto cleanup; }
@@ -69,7 +69,7 @@ int main(int argc, char* argv[]){
         else if(strcmp(cmd, "recon") == 0) goto boot_seq;
         else if(strcmp(cmd, "enum") == 0) enum_print_all();
         else if(strcmp(cmd, "ip") == 0) ip_enumerate();
-        else if(strcmp(cmd, "hw") == 0) hw_analyze();
+        else if(strcmp(cmd, "hw") == 0) hw_analyze(NULL);
         else if(strcmp(cmd, "mcu") == 0) mcu_enumerate(NULL,0);
         else if(strcmp(cmd, "fw") == 0) fw_probe();
         else if(strcmp(cmd, "orch") == 0) orchestrator_init();
@@ -93,7 +93,7 @@ boot_seq:
     printf("\n\033[1;35m=== LEVIATHAN COMING ONLINE ===\033[0m\n");
     enum_print_all();
     ip_enumerate();
-    hw_analyze();
+    hw_analyze(NULL);
     net_analyze();
     mcu_enumerate(NULL, 0);
     fw_probe();
