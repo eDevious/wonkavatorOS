@@ -3,6 +3,6 @@
 
 int mcu_enumerate(mcu_info_t* mcus, int max){
     printf("[LEVI-MCU] Scanning USB for MCUs\n");
-    // Dummy: return 0 MCUs found for now
-    return 0; 
+    system("lsusb | grep -i 'arduino\\|stm\\|ftdi\\|ch340\\|cp210x' || echo '  [MCU] No dev boards found'");
+    return 0; // TODO: parse lsusb into mcus[]
 }
