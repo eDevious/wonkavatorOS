@@ -16,3 +16,7 @@ void wonk_println(const char* s){
 void wonk_hex32(uint32_t v){
     printf("0x%08x", v);
 }
+
+void wonk_hex16(uint16_t v){
+    printf("%u", v);
+}
