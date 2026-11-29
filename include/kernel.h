@@ -38,3 +38,5 @@ void net_analyze(void);
 void mcu_enumerate(void);
 void orchestrator_run(void);
 void snapshot_take(void);
+void orchestrator_run(void);
+void matrix_scan(void);
