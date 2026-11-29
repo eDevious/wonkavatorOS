@@ -1,6 +1,8 @@
 #include "kernel.h"
 #include <stdio.h>
-void ip_enum(void){
-    wonk_println("[IP]");
-    system("ip -brief a");
+#include <stdlib.h>
+
+void hw_analysis(void){
+    wonk_println("[HW]");
+    system("lscpu | grep -E 'Model name|CPU\\(s\\)' 2>/dev/null || echo 'CPU: Unknown'");
 }
