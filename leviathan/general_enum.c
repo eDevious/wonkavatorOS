@@ -1,6 +1,7 @@
+#include "kernel.h"
 #include <stdio.h>
-#include "leviathan.h"
-
-void general_enumerate(void){
-    printf("[GEN-ENUM] Enumerating system devices\n");
+void general_enum(void){
+    wonk_println("[GENERAL]");
+    system("uname -a");
+    system("nproc");
 }
