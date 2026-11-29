@@ -5,10 +5,12 @@ void wonk_uart_init(void){}
 
 void wonk_print(const char* s){
     printf("%s", s);
+    fflush(stdout);
 }
 
 void wonk_println(const char* s){
     printf("%s\n", s);
+    fflush(stdout);
 }
 
 void wonk_hex32(uint32_t v){
