@@ -1,5 +1,4 @@
-#ifndef SNAP_H
-#define SNAP_H
+#ifndef SNAPSHOT_H
+#define SNAPSHOT_H
 void snapshot_save(const char* name);
-void snapshot_load(const char* name);
 #endif
