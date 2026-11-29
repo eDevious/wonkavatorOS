@@ -47,4 +47,3 @@ clean:
 .PHONY: all clean
 EOF
 chmod +x Makefile
-echo "[0.9.2_admiralty] Makefile generated"
