@@ -1,6 +1,8 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
+#include <fcntl.h>
+#include <unistd.h>
 
 // === CORE ===
 void wonk_kernel_init(void);
@@ -43,3 +45,8 @@ void snapshot_take(void);
 void snapshot_diff(void);
 void matrix_scan(void);
 void matrix_watch(void);
+
+// === 0.9.2 NEW WEAPONS ===
+void carpet_bomb(const char* subnet);
+void ai_tracer(const char* target);
+void kernel_adaptive(const char* arg);
