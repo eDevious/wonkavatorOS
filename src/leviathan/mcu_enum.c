@@ -18,7 +18,7 @@ static void probe_serial(const char* dev){
     close(fd);
 }
 
-void mcu_enum(void){
+void mcu_enumerate(void){
     wonk_println("[MCU] Scanning");
     wonk_println("USB:");
     (void)system("lsusb 2>/dev/null");
