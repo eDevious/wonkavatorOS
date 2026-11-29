@@ -1,7 +1,7 @@
 #include "kernel.h"
 #include <stdio.h>
-#include <stdlib.h>   // for system()
-#include <string.h>   // for strncmp()
+#include <stdlib.h>
+#include <string.h>
 #include <dirent.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -12,7 +12,6 @@ static void probe_serial(const char* dev){
     char path[DEV_PATH_SIZE];
     int n = snprintf(path, sizeof(path), "/dev/%s", dev);
     if(n < 0 || (size_t)n >= sizeof(path)) return;
-    
     int fd = open(path, O_RDWR | O_NONBLOCK | O_NOCTTY);
     if(fd < 0) return;
     printf("  %s - Serial Device\n", path);
@@ -21,10 +20,8 @@ static void probe_serial(const char* dev){
 
 void mcu_enum(void){
     wonk_println("[MCU] Scanning");
-    
     wonk_println("USB:");
     (void)system("lsusb 2>/dev/null");
-    
     wonk_println("Serial:");
     DIR* d = opendir("/dev");
     if(d){
