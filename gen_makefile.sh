@@ -12,7 +12,7 @@ BUILD_HOST = build_host
 BUILD_BARE = build_bare
 
 HOST_SRC = $(wildcard src/*.c) $(wildcard src/kernels/*.c) $(wildcard src/leviathan/*.c) $(wildcard sim/*.c)
-HOST_OBJ = $(patsubst %.c,$(BUILD_HOST)/%.o,$(HOST_SRC))
+HOST_OBJ = $(filter-out $(BUILD_HOST)/src/platform_bare.o,$(patsubst %.c,$(BUILD_HOST)/%.o,$(HOST_SRC)))
 
 BARE_SRC = src/kernels/hybrid.c src/platform_bare.c sim/sim_mcu.c sim/sim_net.c sim/sim_net_matrix.c sim/sim_node.c
 BARE_OBJ = $(patsubst %.c,$(BUILD_BARE)/%.o,$(BARE_SRC))
@@ -27,7 +27,7 @@ wonkavator-arm.bin: wonkavator.bin
 	$(ARM_OBJCOPY) -O binary $< $@
 
 wonkavator.bin: $(BARE_OBJ) linker.ld
-	$(ARM_CC) -nostdlib -nostartfiles -T linker.ld $^ -o $@
+	$(ARM_CC) -nostdlib -nostartfiles -T linker.ld $(filter-out linker.ld,$^) -o $@
 
 $(BUILD_HOST)/%.o: %.c
 	@mkdir -p $(dir $@)
@@ -47,3 +47,4 @@ clean:
 .PHONY: all clean
 EOF
 chmod +x Makefile
+echo "Done. Run: make"
