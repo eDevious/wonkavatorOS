@@ -1,63 +1,49 @@
 #include "kernel.h"
-#include "wonk_platform.h"
-#include "kernel.h"  // ADD THIS LINE
-#include "sim.h"
-#include <stdlib.h>
-#include "wonk_platform.h"
-#include "sim.h"
-#include <stdlib.h> // for exit
+#include <string.h>
+#include <stdio.h>
 
-// Forward declares for all leviathan modules
-void enum_print_all(void);
-void general_enum(void);
-void hw_analyze(void);
-void ip_enumerate(void);
-void ip_enumerate_verbose(void);
-void mcu_enumerate(void);
-void net_analyze(void);
-void port_scan(const char* ip, int start, int end);
-void fw_probe(const char* dev);
-void fw_probe_deep(const char* dev);
-void boot_sequence(void);
-
-int main(int argc, char** argv){
-    wonk_println("=================================");
-    wonk_println("[WONKAVATOR] v0.9.1-ADMIRALTY");
-    wonk_println("Leviathan Recon Suite");
-    wonk_println("=================================");
-    
+int main(int argc, char** argv) {
+    boot_sequence();
     wonk_kernel_init();
     
-    // Boot + General
-    boot_sequence();
-    general_enum();
+    if(argc > 1){
+        cmd_scan(argv[1]);
+        return 0;
+    }
     
-    // Hardware Recon
-    wonk_println("");
-    hw_analyze();
-    
-    // Network Recon
-    wonk_println("");
-    ip_enumerate();
-    ip_enumerate_verbose();
-    net_analyze();
-    
-    // MCU + FW Recon
-    wonk_println("");
-    mcu_enumerate();
-    fw_probe("eth0");
-    fw_probe_deep("wlan0");
-    
-    // Port Scan Example
-    wonk_println("");
-    port_scan("127.0.0.1", 1, 1024);
-    
-    // Sim
-    wonk_println("");
-    sim_node_init();
-    
-    wonk_println("=================================");
-    wonk_println("[WONKAVATOR] Recon Complete");
-    wonk_println("=================================");
+    cli_loop();
     return 0;
+}
+
+void cli_loop(void){
+    char buf[256];
+    wonk_println("[LEVIATHAN v0.9.2_ADMIRALTY] CLI Ready");
+    wonk_println("Type 'help' for commands");
+    while(1){
+        wonk_print("> ");
+        if(!fgets(buf, 256, stdin)) break;
+        buf[strcspn(buf, "\n")] = 0;
+        
+        if(strcmp(buf, "help") == 0) cmd_help();
+        else if(strncmp(buf, "scan ", 5) == 0) cmd_scan(buf+5);
+        else if(strcmp(buf, "enum") == 0) enum_print_all();
+        else if(strcmp(buf, "matrix") == 0) sim_net_matrix();
+        else if(strcmp(buf, "exit") == 0) break;
+        else if(strlen(buf) > 0) wonk_println("Unknown. Type 'help'");
+    }
+}
+
+void cmd_help(void){
+    wonk_println("Commands:");
+    wonk_println("  help           - this menu");
+    wonk_println("  scan <ip>      - run port_scan + fw_probe on target");
+    wonk_println("  enum           - run full hardware/fw/ip/mcu enum");
+    wonk_println("  matrix         - run 11x11 net latency matrix");
+    wonk_println("  exit           - quit");
+}
+
+void cmd_scan(const char* target){
+    wonk_print("Target: "); wonk_println(target);
+    port_scan(target);
+    fw_probe(target);
 }
