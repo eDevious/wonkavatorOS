@@ -1,4 +1,3 @@
+// ARMv7 Boot stub
 .global _start
-_start:
-    mov x0, #0xAA
-    ret
+_start: nop
