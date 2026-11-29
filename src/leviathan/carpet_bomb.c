@@ -2,53 +2,55 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
+#include <arpa/inet.h>
 
-#define CMD_BUF_SIZE 1024
-#define IP_BUF_SIZE  32
-#define BASE_BUF_SIZE 16
+#define IP_BUF_SIZE 32
 
-static void scan_ip(const char* ip){
-    char cmd[CMD_BUF_SIZE];
-    int n = snprintf(cmd, sizeof(cmd), 
-        "echo '[CARPET] %s' && "
-        "timeout 0.2 bash -c \"echo >/dev/tcp/%s/22\" 2>/dev/null && echo '  22/tcp OPEN' || true && "
-        "timeout 0.2 bash -c \"echo >/dev/tcp/%s/80\" 2>/dev/null && echo '  80/tcp OPEN' || true && "
-        "timeout 0.2 bash -c \"echo >/dev/tcp/%s/443\" 2>/dev/null && echo '  443/tcp OPEN' || true && "
-        "timeout 0.2 bash -c \"echo >/dev/tcp/%s/1337\" 2>/dev/null && echo ' 1337/tcp OPEN [WONK]' || true && "
-        "ping -c 1 -W 1 %s >/dev/null 2>&1 && echo '  ICMP ALIVE' || echo '  ICMP DEAD'",
-        ip, ip, ip, ip, ip, ip);
-    
-    if(n < 0 || (size_t)n >= sizeof(cmd)){
-        wonk_println("[CARPET] ERROR: Command buffer overflow");
-        return;
-    }
-    (void)system(cmd);
+static uint32_t ip_to_u32(const char* ip){
+    struct in_addr addr;
+    inet_pton(AF_INET, ip, &addr);
+    return ntohl(addr.s_addr);
+}
+
+static void u32_to_ip(uint32_t u, char* out){
+    struct in_addr addr;
+    addr.s_addr = htonl(u);
+    inet_ntop(AF_INET, &addr, out, IP_BUF_SIZE);
 }
 
 void carpet_bomb(const char* subnet){
-    wonk_print(" [CARPET BOMB] Starting on: "); wonk_println(subnet);
-    wonk_println(" Format: 192.168.1.0/24");
-    wonk_println("-----------------------------------");
+    wonk_print(" [CARPET BOMB] Target: "); wonk_println(subnet);
     
-    const char* slash = strchr(subnet, '/');
-    if(slash && strcmp(slash, "/24") == 0){
-        char base[BASE_BUF_SIZE];
-        size_t baselen = (size_t)(slash - subnet);
-        if(baselen >= sizeof(base)) baselen = sizeof(base) - 1;
-        memcpy(base, subnet, baselen);
-        base[baselen] = '\0';
-        
-        for(int i = 1; i < 255; i++){
-            char ip[IP_BUF_SIZE];
-            int n = snprintf(ip, sizeof(ip), "%s%d", base, i);
-            if(n < 0 || (size_t)n >= sizeof(ip)) continue;
-            scan_ip(ip);
-        }
-    } else {
-        scan_ip(subnet);
+    char ip_str[IP_BUF_SIZE];
+    strncpy(ip_str, subnet, sizeof(ip_str)-1);
+    ip_str[sizeof(ip_str)-1] = '\0';
+    
+    char* slash = strchr(ip_str, '/');
+    if(!slash){
+        wonk_println(" Scanning single host");
+        port_scan(ip_str);
+        return;
     }
     
+    *slash = '\0';
+    int cidr = atoi(slash + 1);
+    if(cidr < 16 || cidr > 30){
+        wonk_println("[CARPET] ERROR: Only /16 to /30 supported");
+        return;
+    }
+    
+    uint32_t ip = ip_to_u32(ip_str);
+    uint32_t mask = 0xFFFFFFFF << (32 - cidr);
+    uint32_t network = ip & mask;
+    uint32_t broadcast = network | ~mask;
+    
+    wonk_println("-----------------------------------");
+    for(uint32_t cur = network + 1; cur < broadcast; cur++){
+        char cur_ip[IP_BUF_SIZE];
+        u32_to_ip(cur, cur_ip);
+        wonk_print(" [HOST] "); wonk_println(cur_ip);
+        port_scan(cur_ip);
+    }
     wonk_println("-----------------------------------");
     wonk_println("[CARPET BOMB] Complete");
 }
