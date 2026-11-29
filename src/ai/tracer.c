@@ -4,10 +4,6 @@
 #include <unistd.h>
 #include <stdint.h>
 
-void wonk_hex32(uint32_t v){
-    printf("%08X", v);
-}
-
 static uint32_t hash_ip(const char* ip){
     uint32_t h = 5381;
     int c;
