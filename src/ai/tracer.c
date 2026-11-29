@@ -5,7 +5,7 @@
 #include <time.h>
 
 #define MAX_TARGETS 16
-#define HISTORY_SIZE 10
+#define CMD_BUF_SIZE 128
 
 typedef struct {
     char ip[32];
@@ -21,8 +21,8 @@ static ai_target_t* get_target(const char* ip){
         if(strcmp(targets[i].ip, ip) == 0) return &targets[i];
     }
     if(target_count < MAX_TARGETS){
-        strncpy(targets[target_count].ip, ip, 31);
-        targets[target_count].ip[31] = 0;
+        strncpy(targets[target_count].ip, ip, sizeof(targets[target_count].ip)-1);
+        targets[target_count].ip[sizeof(targets[target_count].ip)-1] = '\0';
         memset(targets[target_count].port_hits, 0, sizeof(targets[target_count].port_hits));
         target_count++;
         return &targets[target_count-1];
@@ -51,7 +51,7 @@ void ai_tracer(const char* target){
     for(int cycle=0; cycle<3; cycle++){
         wonk_print(" Cycle "); wonk_hex32(cycle+1); wonk_println("/3");
         for(int port=22; port<=443; port+=50){
-            char cmd[128];
+            char cmd[CMD_BUF_SIZE];
             snprintf(cmd, sizeof(cmd), "timeout 0.1 bash -c \"echo >/dev/tcp/%s/%d\" 2>/dev/null", target, port);
             if(system(cmd) == 0){
                 learn_target(t, port);
