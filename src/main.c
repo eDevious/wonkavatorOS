@@ -1,3 +1,4 @@
+#include "kernel.h"
 #include "wonk_platform.h"
 #include "kernel.h"  // ADD THIS LINE
 #include "sim.h"
