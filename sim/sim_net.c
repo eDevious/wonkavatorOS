@@ -1,6 +1,3 @@
 #include <stdio.h>
-#include "leviathan.h"
-
-void sim_net_init(void){
-    printf("[SIM-NET] Virtual Network Latency Matrix online\n");
-}
+// Net Simulator stub  
+void sim_net_matrix(void){ printf("[SIM-NET] 11x11 latency matrix\n"); }
