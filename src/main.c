@@ -3,12 +3,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-void boot_sequence(void);
-void wonk_kernel_init(void);
-void cmd_scan(const char* target);
-void cli_loop(void);
-void cmd_help(void);
-
 int main(int argc, char** argv){
     wonk_kernel_init();
     boot_sequence();
