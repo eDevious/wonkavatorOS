@@ -1,42 +1,76 @@
-#include "kernel.h"
-#include <stdio.h>
-#include <stdlib.h>
+#include "wonk.h"
+#include <avr/io.h>
+#include <util/delay.h>
 #include <string.h>
-#include <dirent.h>
-#include <fcntl.h>
-#include <unistd.h>
 
-#define DEV_PATH_SIZE 256
+#define MCU_BAUD 115200
 
-static void probe_serial(const char* dev){
-    char path[DEV_PATH_SIZE]; 
-    int n = snprintf(path, sizeof(path), "/dev/%s", dev);
-    if(n < 0 || (size_t)n >= sizeof(path)){ 
-        return; 
-    }
-    int fd = open(path, O_RDWR | O_NONBLOCK | O_NOCTTY);
-    if(fd < 0){ 
-        return; 
-    }
-    printf("  %s - Serial Device\n", path); 
-    close(fd);
+static void uart_putc(char c)
+{
+    while (!(UCSR0A & (1<<UDRE0)));
+    UDR0 = c;
 }
 
-void mcu_enumerate(void){
-    wonk_println("[MCU] Scanning"); 
-    wonk_println("USB:"); 
-    (void)system("lsusb 2>/dev/null");
+static void uart_puts(const char* s)
+{
+    while(*s) uart_putc(*s++);
+}
+
+static void uart_hex8(uint8_t v)
+{
+    const char hex[] = "0123456789ABCDEF";
+    uart_putc(hex[(v >> 4) & 0xF]);
+    uart_putc(hex[v & 0xF]);
+}
+
+void mcu_enumerate(void)
+{
+    uart_puts("[MCU] Wonkavator Node v0.9.2\r\n");
+    uart_puts("[MCU] Chip: ");
     
-    wonk_println("Serial:"); 
-    DIR* d = opendir("/dev");
-    if(d){ 
-        struct dirent* dir; 
-        while((dir = readdir(d)) != NULL){
-            if(strncmp(dir->d_name, "ttyACM", 6) == 0 || strncmp(dir->d_name, "ttyUSB", 6) == 0){ 
-                probe_serial(dir->d_name);
-            }
-        } 
-        closedir(d); 
-    } 
-    wonk_println("[MCU] Done");
+    #if defined(__AVR_ATmega328P__)
+    uart_puts("ATmega328P\r\n");
+    #elif defined(__AVR_ATmega2560__)
+    uart_puts("ATmega2560\r\n");
+    #else
+    uart_puts("UNKNOWN\r\n");
+    #endif
+    
+    uart_puts("[MCU] GPIO Scan:\r\n");
+    
+    for(uint8_t port = 0; port < 4; port++)
+    {
+        uart_puts("  PORT");
+        uart_putc('A' + port);
+        uart_puts(": ");
+        
+        volatile uint8_t* ddr;
+        if(port == 0) ddr = &DDRA;
+        else if(port == 1) ddr = &DDRB;
+        else if(port == 2) ddr = &DDRC;
+        else ddr = &DDRD;
+        
+        for(uint8_t pin = 0; pin < 8; pin++)
+        {
+            if(*ddr & (1<<pin)) uart_putc('O'); // Output
+            else uart_putc('I'); // Input
+        }
+        uart_puts("\r\n");
+    }
+    
+    uart_puts("[MCU] ADC Channels: ");
+    uart_hex8(8);
+    uart_puts("\r\n");
+    
+    uart_puts("[MCU] Enum Complete\r\n");
+}
+
+void mcu_init(void)
+{
+    UBRR0H = 0;
+    UBRR0L = 16; // 115200 @ 16MHz
+    UCSR0B = (1<<RXEN0)|(1<<TXEN0);
+    UCSR0C = (1<<UCSZ01)|(1<<UCSZ00);
+    
+    _delay_ms(100);
 }
