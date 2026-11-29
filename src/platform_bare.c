@@ -1,6 +1,6 @@
 #include "wonk_platform.h"
 
-#ifdef __ARM__
+#ifdef __arm__  // lowercase for gcc-arm-none-eabi
 static volatile unsigned int* UART0DR = (unsigned int*)0x09000000;
 
 void wonk_uart_init(void){}
