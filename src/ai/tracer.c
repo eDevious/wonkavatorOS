@@ -1,9 +1,12 @@
 #include "kernel.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>  // <-- FOR sleep()
+#include <unistd.h>
 #include <stdint.h>
-#include <time.h>
+
+void wonk_hex32(uint32_t v){
+    printf("%08X", v);
+}
 
 static uint32_t hash_ip(const char* ip){
     uint32_t h = 5381;
@@ -12,11 +15,7 @@ static uint32_t hash_ip(const char* ip){
     return h;
 }
 
-void wonk_hex32(uint32_t v){  // <-- IMPLEMENT IT HERE
-    printf("%08X", v);
-}
-
-void ai_trace(const char* ip){
+void ai_tracer(const char* ip){
     if(!ip){ wonk_println("Usage: ai-trace <ip>"); return; }
     wonk_print(" [AI-TRACER] Baseline for: "); wonk_println(ip);
     
@@ -33,7 +32,7 @@ void ai_trace(const char* ip){
         if(anomaly) wonk_println(" [ANOMALY DETECTED]");
         else wonk_println(" [NORMAL]");
         
-        sleep(2);  // <-- NOW COMPILES
+        sleep(2);
     }
     wonk_println("[AI-TRACER] Trace complete");
 }
