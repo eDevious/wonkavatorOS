@@ -1,50 +1,46 @@
 #!/bin/bash
-set -e
-cat > Makefile << 'EOF'
-CC = gcc
-ARM_CC = arm-none-eabi-gcc
-ARM_OBJCOPY = arm-none-eabi-objcopy
-CFLAGS = -std=c17 -Wall -O2 -I./include -pthread
-ARM_CFLAGS = -std=c17 -Wall -O2 -I./include -ffreestanding -nostdlib
-LDFLAGS = -pthread
+# Wonkavator OS Makefile Generator v0.9.2
+# Auto-scans src/ and sim/ for .c files
 
-BUILD_HOST = build_host
-BUILD_BARE = build_bare
+CC="gcc"
+CFLAGS="-std=c17 -Wall -O2 -I./include -pthread"
+BUILD_DIR="build_host"
+TARGET="wonkavator"
 
-HOST_SRC = $(wildcard src/*.c) $(wildcard src/kernels/*.c) $(wildcard src/leviathan/*.c) $(wildcard sim/*.c)
-HOST_OBJ = $(filter-out $(BUILD_HOST)/src/platform_bare.o,$(patsubst %.c,$(BUILD_HOST)/%.o,$(HOST_SRC)))
+echo "CC = $CC" > Makefile
+echo "CFLAGS = $CFLAGS" >> Makefile
+echo "BUILD_DIR = $BUILD_DIR" >> Makefile
+echo "TARGET = $TARGET" >> Makefile
+echo "" >> Makefile
 
-BARE_SRC = src/kernels/hybrid.c src/platform_bare.c sim/sim_mcu.c sim/sim_net.c sim/sim_net_matrix.c sim/sim_node.c
-BARE_OBJ = $(patsubst %.c,$(BUILD_BARE)/%.o,$(BARE_SRC))
-BARE_OBJ += $(BUILD_BARE)/stage0/stage0-arm.o
+echo "# Auto-generated source list" >> Makefile
+echo "SRC = \\" >> Makefile
 
-all: wonkavator wonkavator-arm.bin
+# Find all .c files in src and sim
+find src sim -type f -name "*.c" | sort | while read f; do
+    echo "$f \\" >> Makefile
+done
 
-wonkavator: $(HOST_OBJ)
-	$(CC) $^ -o $@ $(LDFLAGS)
+echo "" >> Makefile
+echo "OBJ = \$(SRC:%.c=\$(BUILD_DIR)/%.o)" >> Makefile
+echo "" >> Makefile
 
-wonkavator-arm.bin: wonkavator.bin
-	$(ARM_OBJCOPY) -O binary $< $@
-
-wonkavator.bin: $(BARE_OBJ) linker.ld
-	$(ARM_CC) -nostdlib -nostartfiles -T linker.ld $(filter-out linker.ld,$^) -o $@
-
-$(BUILD_HOST)/%.o: %.c
+cat >> Makefile << 'EOF'
+$(BUILD_DIR)/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILD_BARE)/%.o: %.c
-	@mkdir -p $(dir $@)
-	$(ARM_CC) $(ARM_CFLAGS) -c $< -o $@
-
-$(BUILD_BARE)/stage0/%.o: stage0/%.S
-	@mkdir -p $(dir $@)
-	$(ARM_CC) -c $< -o $@
+$(TARGET): $(OBJ)
+	$(CC) $(OBJ) -o $(TARGET) -pthread
 
 clean:
-	rm -rf $(BUILD_HOST) $(BUILD_BARE) wonkavator wonkavator.bin wonkavator-arm.bin
+	rm -rf $(BUILD_DIR) $(TARGET)
 
-.PHONY: all clean
+run: $(TARGET)
+	./$(TARGET)
+
+.PHONY: clean run
 EOF
-chmod +x Makefile
-echo "Done. Run: make"
+
+chmod +x gen_makefile.sh
+echo "[GEN] Makefile regenerated with all .c files"
