@@ -8,12 +8,7 @@ int main(int argc, char** argv) {
     wonk_println("=================================");
     boot_sequence();
     wonk_kernel_init();
-    
-    if(argc > 1){
-        cmd_scan(argv[1]);
-        return 0;
-    }
-    
+    if(argc > 1){ cmd_scan(argv[1]); return 0; }
     cli_loop();
     return 0;
 }
@@ -26,7 +21,6 @@ void cli_loop(void){
         fflush(stdout);
         if(!fgets(buf, 256, stdin)) break;
         buf[strcspn(buf, "\n")] = 0;
-        
         if(strcmp(buf, "help") == 0) cmd_help();
         else if(strncmp(buf, "scan ", 5) == 0) cmd_scan(buf+5);
         else if(strncmp(buf, "carpet ", 7) == 0) carpet_bomb(buf+7);
@@ -47,8 +41,8 @@ void cli_loop(void){
 void cmd_help(void){
     wonk_println("help           - this menu");
     wonk_println("scan <ip>      - TCP connect scan 1-1024");
-    wonk_println("carpet <net>   - mass scan subnet 192.168.1.0/24");
-    wonk_println("ai-trace <ip>  - AI anomaly detection on target");
+    wonk_println("carpet <net>   - mass scan subnet");
+    wonk_println("ai-trace <ip>  - AI anomaly detection");
     wonk_println("kernel <mode>  - switch host|bare|sim|auto");
     wonk_println("enum           - full system enumeration");
     wonk_println("matrix         - scan LAN for Wonkavator nodes");
