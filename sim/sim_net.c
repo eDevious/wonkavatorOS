@@ -1,4 +1,2 @@
-#include "wonk_platform.h"
-void sim_net_matrix(void){
-    wonk_println("[SIM-NET] 11x11 latency matrix");
-}
+// INTENTIONALLY EMPTY
+// sim_net_matrix() moved to sim_net_matrix.c to avoid duplicate definition
