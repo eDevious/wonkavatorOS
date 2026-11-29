@@ -1,6 +1,10 @@
-#include <stdio.h>
-#include "orchestrator.h"
+#include "wonk_platform.h"
 
-void hybrid_kernel_init(void){
-    printf("[KERNEL] Hybrid Scheduler Online\n");
+void wonk_kernel_init(void){
+    wonk_println("[KERNEL] Wonkavator v0.9.1-ADMIRALTY Hybrid Init");
+    #ifdef __ARM__
+    wonk_println("[KERNEL] Mode: BAREMETAL");
+    #else
+    wonk_println("[KERNEL] Mode: HOST");
+    #endif
 }
