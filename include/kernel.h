@@ -10,7 +10,7 @@ void wonk_uart_init(void);
 // === PRINTING ===
 void wonk_print(const char* s);
 void wonk_println(const char* s);
-void wonk_hex32(uint32_t v);
+void wonk_hex32(unsigned int v);  // was uint32_t
 void wonk_hex16(uint16_t v);
 
 // === 0.9.2 CLI ===
