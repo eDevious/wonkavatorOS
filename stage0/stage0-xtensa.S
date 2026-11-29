@@ -1,4 +1,3 @@
+// Xtensa Boot stub
 .global _start
-_start:
-    movi a2, 0xAA
-    ret
+_start: nop
