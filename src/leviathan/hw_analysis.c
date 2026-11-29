@@ -1,6 +1,6 @@
 #include "kernel.h"
 #include <stdio.h>
-void hw_analysis(void){
-    wonk_println("[HW]");
-    system("lscpu | head -2");
+void ip_enum(void){
+    wonk_println("[IP]");
+    system("ip -brief a");
 }
