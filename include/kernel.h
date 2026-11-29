@@ -1,9 +1,12 @@
 #pragma once
 #include <stdint.h>
 
+// core
 void boot_sequence(void);
 void wonk_kernel_init(void);
 void enum_print_all(void);
+
+// cli 0.9.2
 void cli_loop(void);
 void cmd_help(void);
 void cmd_scan(const char* target);
@@ -24,8 +27,3 @@ void hw_analysis(void);
 void net_analysis(void);
 void general_enum(void);
 void sim_net_matrix(void);
-void cli_loop(void);
-void cmd_help(void);
-void cmd_scan(const char* target);
-void port_scan(const char* target);
-void fw_probe(const char* target);
