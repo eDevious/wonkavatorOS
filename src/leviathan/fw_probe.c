@@ -1,22 +1,10 @@
-#include "wonk_platform.h"
-#include <stdlib.h> // for system on host only
+#include "kernel.h"
 
-void fw_probe(const char* dev){
-    wonk_print("[LEVI-FW] Probing: ");
-    wonk_println(dev);
-    #ifndef __ARM__
-    system("dmesg | grep -i firmware | tail -1 | sed 's/^/  [FW] /'");
-    #else
-    wonk_println("  [FW] No dmesg on baremetal");
-    #endif
+void fw_probe(const char* target){
+    wonk_print("[FW-PROBE] Target: "); wonk_println(target);
+    wonk_println("  Firmware: Unknown");
 }
 
-void fw_probe_deep(const char* dev){
-    wonk_print("[LEVI-FW-DEEP] Probing: ");
-    wonk_println(dev);
-    #ifndef __ARM__
-    system("dmesg | grep -i firmware | tail -3 | sed 's/^/  [FW] /'");
-    #else
-    wonk_println("  [FW] No FS on baremetal");
-    #endif
+void fw_probe_deep(const char* target){
+    wonk_print("[FW-PROBE-DEEP] Target: "); wonk_println(target);
 }
