@@ -10,7 +10,7 @@ void wonk_uart_init(void);
 // === PRINTING ===
 void wonk_print(const char* s);
 void wonk_println(const char* s);
-void wonk_hex32(unsigned int v);  // was uint32_t
+void wonk_hex32(unsigned int v);
 void wonk_hex16(uint16_t v);
 
 // === 0.9.2 CLI ===
@@ -30,7 +30,7 @@ void mcu_enum(void);
 void port_scan(const char* target);
 void fw_probe(const char* target);
 
-// === 0.9.1 LEGACY ADAPTERS - KEEP THE ROOTS ===
+// === 0.9.1 LEGACY ADAPTERS ===
 void ip_enumerate(void);
 void ip_enumerate_verbose(void);
 void hw_analyze(void);
@@ -38,5 +38,8 @@ void net_analyze(void);
 void mcu_enumerate(void);
 void orchestrator_run(void);
 void snapshot_take(void);
-void orchestrator_run(void);
+
+// === 0.9.2 RESTORED FEATURES ===
+void snapshot_diff(void);
 void matrix_scan(void);
+void matrix_watch(void);
