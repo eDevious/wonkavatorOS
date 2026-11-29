@@ -1,3 +1,10 @@
-#ifndef _WIN32
+#include <stdio.h>
 #include "platform.h"
-#endif
+
+void platform_init(void){
+    printf("[PLATFORM] Init\n");
+}
+
+void platform_cleanup(void){
+    printf("[PLATFORM] Cleanup\n");
+}
