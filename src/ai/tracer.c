@@ -10,8 +10,6 @@
 typedef struct {
     char ip[32];
     int port_hits[1024];
-    int ping_times[HISTORY_SIZE];
-    int history_idx;
     int anomaly_count;
 } ai_target_t;
 
@@ -38,25 +36,20 @@ static void learn_target(ai_target_t* t, int port){
 
 static void check_anomaly(ai_target_t* t){
     int baseline = 0;
-    for(int i=0; i<1024; i++) if(t->port_hits[i] > 0) baseline++;
-    
+    for(int i=0; i<1024; i++) if(t->port_hits[i] > 2) baseline++;
     if(baseline > 5){
-        wonk_println("[AI-TRACER] ANOMALY: New port activity detected on target");
+        wonk_println("[AI-TRACER] ANOMALY: New port activity detected");
         t->anomaly_count++;
     }
 }
 
 void ai_tracer(const char* target){
     wonk_print(" [AI-TRACER] Learning: "); wonk_println(target);
-    wonk_println(" Running 3 scan cycles. Ctrl+C to stop early");
-    
     ai_target_t* t = get_target(target);
     if(!t){ wonk_println("[AI-TRACER] ERROR: Too many targets"); return; }
     
     for(int cycle=0; cycle<3; cycle++){
         wonk_print(" Cycle "); wonk_hex32(cycle+1); wonk_println("/3");
-        
-        // Scan common ports and learn
         for(int port=22; port<=443; port+=50){
             char cmd[128];
             snprintf(cmd, sizeof(cmd), "timeout 0.1 bash -c \"echo >/dev/tcp/%s/%d\" 2>/dev/null", target, port);
@@ -68,7 +61,5 @@ void ai_tracer(const char* target){
         check_anomaly(t);
         sleep(2);
     }
-    
     wonk_println("[AI-TRACER] Baseline established");
-    printf(" Anomalies detected: %d\n", t->anomaly_count);
 }
