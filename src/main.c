@@ -6,7 +6,7 @@ int main(int argc, char** argv) {
     wonk_println("=================================");
     wonk_println("[WONKAVATOR] v0.9.2-ADMIRALTY CLI");
     wonk_println("=================================");
-    boot_sequence(); // This now calls enum_print_all internally
+    boot_sequence(); // now runs orchestrator
     wonk_kernel_init();
     
     if(argc > 1){
@@ -30,7 +30,9 @@ void cli_loop(void){
         if(strcmp(buf, "help") == 0) cmd_help();
         else if(strncmp(buf, "scan ", 5) == 0) cmd_scan(buf+5);
         else if(strcmp(buf, "enum") == 0) enum_print_all();
-        else if(strcmp(buf, "snapshot") == 0) snapshot_take(); // legacy cmd
+        else if(strcmp(buf, "matrix") == 0) matrix_scan(); // NEW
+        else if(strcmp(buf, "snapshot") == 0) snapshot_take();
+        else if(strcmp(buf, "orch") == 0) orchestrator_run(); // NEW
         else if(strcmp(buf, "exit") == 0) break;
         else if(strlen(buf) > 0) wonk_println("Unknown. Type 'help'");
     }
@@ -40,7 +42,9 @@ void cmd_help(void){
     wonk_println("help       - this menu");
     wonk_println("scan <ip>  - TCP connect scan 1-1024");
     wonk_println("enum       - full system enumeration");
-    wonk_println("snapshot   - legacy 0.9.1 snapshot");
+    wonk_println("matrix     - scan LAN for Wonkavator nodes");
+    wonk_println("orch       - run full orchestrator sweep");
+    wonk_println("snapshot   - take system snapshot");
     wonk_println("exit       - quit");
 }
 
