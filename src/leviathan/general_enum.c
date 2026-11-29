@@ -1,12 +1,27 @@
-#include "wonk_platform.h"
-#include <stdlib.h>
+#include "kernel.h"
+#include <stdio.h>
+
 void general_enum(void){
-    wonk_println("[GEN-DEEP] OS/Arch/Cores:");
-    #ifndef __ARM__
-    system("uname -a | sed 's/^/ [OS] /'");
-    system("nproc | xargs -I {} echo ' [CORES] {}'");
-    #else
-    wonk_println("  [OS] Baremetal ARM");
-    wonk_println("  [CORES] 1");
-    #endif
+    wonk_println("[GENERAL]");
+    system("uname -a");
+    system("nproc");
+}
+
+void hw_analysis(void){
+    wonk_println("[HW]");
+    system("lscpu | head -2");
+}
+
+void ip_enum(void){
+    wonk_println("[IP]");
+    system("ip -brief a");
+}
+
+void net_analysis(void){
+    wonk_println("[NET]");
+    system("ip route");
+}
+
+void mcu_enum(void){
+    wonk_println("[MCU] USB: lsusb not available in WSL");
 }
