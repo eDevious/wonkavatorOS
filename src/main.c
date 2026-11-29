@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include "platform.h"
 #include "enum.h"
 #include "leviathan.h"
@@ -40,26 +41,14 @@ void print_help(void){
     printf("\033[1;32m===============================\033[0m\n\n");
 }
 
-void cascade_recon(void){
-    printf("\n\033[1;35m=== LEVIATHAN DEEP RECON CASCADE ===\033[0m\n");
-    enum_print_all();      // 1. CPU/RAM
-    ip_enumerate();        // 2. IPs
-    hw_analyze();          // 3. CPU details
-    net_analyze();         // 4. Network
-    mcu_enumerate(NULL,0);// 5. MCUs
-    fw_probe();            // 6. Firmware
-    port_scan("127.0.0.1", 1, 1024); // 7. Ports
-    printf("\033[1;35m=== RECON COMPLETE ===\033[0m\n\n");
-}
-
 int main(int argc, char* argv[]){
     platform_init();
     print_banner();
 
     if(argc > 1){
-        if(strcmp(argv[1], "boot") == 0){ cascade_recon(); goto cleanup; }
+        if(strcmp(argv[1], "boot") == 0) goto boot_seq;
         if(strcmp(argv[1], "enum") == 0){ enum_print_all(); goto cleanup; }
-        if(strcmp(argv[1], "recon") == 0){ cascade_recon(); goto cleanup; }
+        if(strcmp(argv[1], "recon") == 0) goto boot_seq;
         if(strcmp(argv[1], "ip") == 0){ ip_enumerate(); goto cleanup; }
         if(strcmp(argv[1], "hw") == 0){ hw_analyze(); goto cleanup; }
         if(strcmp(argv[1], "mcu") == 0){ mcu_enumerate(NULL,0); goto cleanup; }
@@ -76,9 +65,9 @@ int main(int argc, char* argv[]){
         if(!fgets(cmd, sizeof(cmd), stdin)) break;
         cmd[strcspn(cmd, "\n")] = 0;
 
-        if(strcmp(cmd, "boot") == 0) cascade_recon();
+        if(strcmp(cmd, "boot") == 0) goto boot_seq;
+        else if(strcmp(cmd, "recon") == 0) goto boot_seq;
         else if(strcmp(cmd, "enum") == 0) enum_print_all();
-        else if(strcmp(cmd, "recon") == 0) cascade_recon();
         else if(strcmp(cmd, "ip") == 0) ip_enumerate();
         else if(strcmp(cmd, "hw") == 0) hw_analyze();
         else if(strcmp(cmd, "mcu") == 0) mcu_enumerate(NULL,0);
@@ -100,10 +89,22 @@ int main(int argc, char* argv[]){
         else printf("Unknown command. Type 'help'\n");
     }
 
+boot_seq:
+    printf("\n\033[1;35m=== LEVIATHAN COMING ONLINE ===\033[0m\n");
+    enum_print_all();
+    ip_enumerate();
+    hw_analyze();
+    net_analyze();
+    mcu_enumerate(NULL, 0);
+    fw_probe();
+    port_scan("127.0.0.1", 1, 1024); // scan localhost first
+    printf("\033[1;35m=== RECON CASCADE COMPLETE ===\033[0m\n");
+    printf("Press ENTER to dive...\n");
+    getchar();
+
 cleanup:
     orchestrator_shutdown();
     platform_cleanup();
     printf("\033[1;31m=== SURFACE ===\033[0m\n");
     return 0;
 }
-REBUILD
