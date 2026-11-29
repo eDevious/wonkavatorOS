@@ -1,7 +1,10 @@
 #include "wonk_platform.h"
 
 void sim_net_matrix(void){
-    wonk_println("[SIM] Latency Matrix: 3 nodes");
-    wonk_println("  [SIM] n0<->n1: 2ms");
-    wonk_println("  [SIM] n1<->n2: 5ms");
+    wonk_println("[SIM-NET] 11x11 latency matrix");
+    #ifndef __ARM__
+    system("for i in {1..11}; do echo '  [LAT] Node $i: 0ms'; done");
+    #else
+    wonk_println("  [LAT] Baremetal: 0ms loopback");
+    #endif
 }
