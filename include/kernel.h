@@ -16,15 +16,15 @@ void cli_loop(void);
 
 void port_scan(const char* target);
 void carpet_bomb(const char* subnet);
-void ai_tracer(const char* ip);  // NOT ai_trace
-void kernel_adaptive(const char* mode); // NOT kernel_switch
-void enum_print_all(void); // NOT general_enum
+void ai_tracer(const char* ip);
+void kernel_adaptive(const char* mode);
+void enum_print_all(void);
 void matrix_scan(void);
-void matrix_watch(void); // NOT watch_matrix
+void matrix_watch(void);
 void orchestrator_run(void);
 void snapshot_take(void);
 void snapshot_diff(void);
-void mcu_enumerate(void); // NOT mcu_enum
+void mcu_enumerate(void);
 void fw_probe(const char* target);
 void sim_net_init(void);
 
