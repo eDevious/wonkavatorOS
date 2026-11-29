@@ -6,6 +6,7 @@
 
 void wonk_print(const char* s);
 void wonk_println(const char* s);
+void wonk_hex32(uint32_t v);  // <-- ADD THIS
 
 void print_help(void);
 void port_scan(const char* target);
