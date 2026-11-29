@@ -24,3 +24,8 @@ void hw_analysis(void);
 void net_analysis(void);
 void general_enum(void);
 void sim_net_matrix(void);
+void cli_loop(void);
+void cmd_help(void);
+void cmd_scan(const char* target);
+void port_scan(const char* target);
+void fw_probe(const char* target);
