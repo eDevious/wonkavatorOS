@@ -2,7 +2,6 @@
 cat > Makefile << 'EOF'
 CC = gcc
 CROSS_ARM = arm-none-eabi-gcc
-CROSS_RV = riscv64-none-elf-gcc
 CFLAGS = -std=c17 -Wall -O2 -I./include -ffreestanding -nostdlib
 HOST_CFLAGS = -std=c17 -Wall -O2 -I./include -pthread
 
@@ -10,7 +9,7 @@ SRC_HOST = $(wildcard src/*.c) $(wildcard src/leviathan/*.c) $(wildcard sim/*.c)
 OBJ_HOST = $(SRC_HOST:.c=.o)
 BIN = wonkavator
 
-SRC_BM = stage0/stage0-arm.S src/kernels/hybrid.c src/platform_bare.c
+SRC_BM = stage0/stage0-arm.S src/kernels/hybrid.c src/platform_bare.c $(wildcard sim/*.c)
 OBJ_BM = $(SRC_BM:.c=.o)
 OBJ_BM := $(OBJ_BM:.S=.o)
 BIN_BM = wonkavator.bin
@@ -38,4 +37,5 @@ clean:
 	rm -f $(OBJ_HOST) $(OBJ_BM) $(BIN) *.bin
 .PHONY: all host stage0 clean
 EOF
-echo "[GEN] Linobot approved Makefile generated"
+chmod +x gen_makefile.sh
+echo "[GEN] All Linobot files generated"
