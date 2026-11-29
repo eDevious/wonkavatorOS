@@ -1,2 +1,6 @@
-#include "platform.h"
-int sim_net_send(socket_t s){ (void)s; return 0; }
+#include <stdio.h>
+#include "leviathan.h"
+
+void sim_net_init(void){
+    printf("[SIM-NET] Virtual Network Latency Matrix online\n");
+}
