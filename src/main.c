@@ -2,7 +2,14 @@
 #include <string.h>
 #include <stdio.h>
 
+void wonk_version(void){
+    wonk_println("=================================");
+    wonk_println("[WONKAVATOR] v0.9.2-ADMIRALTY CLI");
+    wonk_println("=================================");
+}
+
 int main(int argc, char** argv) {
+    wonk_version();
     boot_sequence();
     wonk_kernel_init();
     
@@ -17,8 +24,7 @@ int main(int argc, char** argv) {
 
 void cli_loop(void){
     char buf[256];
-    wonk_println("[LEVIATHAN v0.9.2_ADMIRALTY] CLI Ready");
-    wonk_println("Type 'help' for commands");
+    wonk_println("[LEVIATHAN] CLI Ready. Type 'help'");
     while(1){
         wonk_print("> ");
         if(!fgets(buf, 256, stdin)) break;
@@ -34,12 +40,11 @@ void cli_loop(void){
 }
 
 void cmd_help(void){
-    wonk_println("Commands:");
-    wonk_println("  help           - this menu");
-    wonk_println("  scan <ip>      - run port_scan + fw_probe on target");
-    wonk_println("  enum           - run full hardware/fw/ip/mcu enum");
-    wonk_println("  matrix         - run 11x11 net latency matrix");
-    wonk_println("  exit           - quit");
+    wonk_println("help   - this menu");
+    wonk_println("scan <ip> - port scan + fw probe");
+    wonk_println("enum   - full enumeration");
+    wonk_println("matrix - 11x11 latency");
+    wonk_println("exit   - quit");
 }
 
 void cmd_scan(const char* target){
