@@ -1,20 +1,8 @@
-#include "wonk_platform.h"
+#include "kernel.h"
 #include <stdio.h>
+#include <stdint.h>
 
-#ifndef __ARM__
-#ifndef _WIN32
-void wonk_uart_init(void){}
-
-void wonk_println(const char* s){
-    printf("%s\n", s);
-}
-
-void wonk_print(const char* s){     // ADD
-    printf("%s", s);
-}
-
-void wonk_hex32(unsigned int v){    // ADD
-    printf("0x%08x", v);
-}
-#endif
-#endif
+void wonk_print(const char* s){ printf("%s", s); fflush(stdout); }
+void wonk_println(const char* s){ printf("%s\n", s); fflush(stdout); }
+void wonk_hex32(uint32_t v){ printf("%08X", v); }
+void wonk_kernel_init(void){ }
