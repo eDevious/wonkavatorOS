@@ -37,4 +37,15 @@ void cli_loop(void){
 }
 
 void cmd_help(void){
-   
+    wonk_println("help       - this menu");
+    wonk_println("scan <ip>  - TCP connect scan 1-1024");
+    wonk_println("enum       - full system enumeration");
+    wonk_println("snapshot   - legacy 0.9.1 snapshot");
+    wonk_println("exit       - quit");
+}
+
+void cmd_scan(const char* target){
+    wonk_print("Target: "); wonk_println(target);
+    port_scan(target);
+    fw_probe(target);
+}
