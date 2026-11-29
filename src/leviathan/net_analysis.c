@@ -1,12 +1,12 @@
 #include "wonk_platform.h"
-#include "sim.h"
+#include <stdlib.h> // ADD THIS LINE
 
 void net_analyze(void){
     wonk_println("[LEVI-NET] Interfaces + Latency Matrix");
     #ifndef __ARM__
-    system("ip -br addr show 2>/dev/null | sed 's/^/  [NET] /'"); // host only
+    system("ip -br addr show 2>/dev/null | sed 's/^/  [NET] /'");
     #else
-    wonk_println("  [NET] eth0: 192.168.1.2/24 BAREMETAL"); // TODO: read real regs
+    wonk_println("  [NET] eth0: 192.168.1.2/24 BAREMETAL");
     #endif
     sim_net_matrix();
 }
