@@ -5,6 +5,7 @@
 #include "leviathan.h"
 #include "orchestrator.h"
 #include "snapshot.h"
+#include "sim.h"  // <-- ADDED THIS FOR sim_node_init
 
 void print_banner(void){
     printf("====================================\n");
@@ -31,7 +32,6 @@ int main(int argc, char* argv[]){
     print_banner();
 
     if(argc > 1){
-        // CLI mode
         if(strcmp(argv[1], "boot") == 0) goto boot_seq;
         if(strcmp(argv[1], "enum") == 0){ enum_print_all(); goto cleanup; }
         if(strcmp(argv[1], "recon") == 0){ enum_recon_all(); goto cleanup; }
@@ -39,14 +39,13 @@ int main(int argc, char* argv[]){
         if(strcmp(argv[1], "help") == 0){ print_help(); goto cleanup; }
     }
 
-    // Interactive mode
     print_help();
     char cmd[64];
     
     while(1){
         printf("wonkavator> ");
         if(!fgets(cmd, sizeof(cmd), stdin)) break;
-        cmd[strcspn(cmd, "\n")] = 0; // strip newline
+        cmd[strcspn(cmd, "\n")] = 0;
 
         if(strcmp(cmd, "boot") == 0){
 boot_seq:
