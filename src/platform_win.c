@@ -1,6 +1,10 @@
-#ifdef _WIN32 // ADD GUARD
+#include "wonk_platform.h"
 #include <stdio.h>
-#include "platform.h"
-void platform_init(void){ printf("[PLATFORM-WIN32] Init\n"); }
-void platform_cleanup(void){ printf("[PLATFORM-WIN32] Cleanup\n"); }
+
+#ifdef _WIN32
+void wonk_uart_init(void){}
+
+void wonk_println(const char* s){
+    printf("%s\n", s);
+}
 #endif
