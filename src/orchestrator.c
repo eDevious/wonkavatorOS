@@ -1,43 +1,55 @@
 #include "kernel.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
+#include <stdlib.h>
 
-// === 0.9.1 LEGACY ADAPTERS ===
-void ip_enumerate(void){ ip_enum(); }
-void ip_enumerate_verbose(void){ 
-    ip_enum(); 
-    wonk_println("[VERBOSE] Gateway: use 'ip route'");
-    wonk_println("[VERBOSE] DNS: use 'cat /etc/resolv.conf'");
-}
-void hw_analyze(void){ hw_analysis(); }
-void net_analyze(void){ net_analysis(); }
-void mcu_enumerate(void){ mcu_enum(); }
+void wonk_print(const char* s){ printf("%s", s); fflush(stdout); }
+void wonk_println(const char* s){ printf("%s\n", s); fflush(stdout); }
 
-// === 0.9.1 ORCHESTRATOR LOGIC ===
-void orchestrator_run(void){
-    wonk_println("[ORCHESTRATOR] Running full system sweep");
-    enum_print_all();
-}
-
-// === 0.9.2 NEW: MATRIX ===
-void matrix_scan(void){
-    wonk_println("[MATRIX] Scanning LAN for Wonkavator nodes 192.168.1.1-254");
-    wonk_println("IP              STATUS      PORT");
-    wonk_println("-----------------------------------");
-    system("for i in $(seq 1 254); do ip=192.168.1.$i; timeout 0.1 bash -c \"echo >/dev/tcp/$ip/1337\" 2>/dev/null && printf \"%-15s ONLINE      1337\\n\" $ip; done");
-    wonk_println("-----------------------------------");
-    wonk_println("[MATRIX] Scan complete. Port 1337 = Wonkavator");
+void print_help(void){
+    wonk_println("help - this menu");
+    wonk_println("scan <ip> - TCP connect scan 1-65535");
+    wonk_println("carpet <net> - mass scan subnet CIDR /16-/30, full port scan per host");
+    wonk_println("ai-trace <ip> - AI anomaly detection baseline");
+    wonk_println("kernel <mode> - switch host|bare|sim|auto");
+    wonk_println("enum - full system enumeration: OS, IPs, Procs, Sockets");
+    wonk_println("matrix - scan LAN for Wonkavator nodes");
+    wonk_println("watch - live matrix scan every 5s");
+    wonk_println("orch - run full orchestrator sweep");
+    wonk_println("snapshot - take system snapshot");
+    wonk_println("diff - snapshot and compare changes");
+    wonk_println("mcu - enumerate USB/Serial MCUs");
+    wonk_println("exit - quit");
 }
 
-// === 0.9.2 NEW: WATCH ===
-void matrix_watch(void){
-    wonk_println("[WATCH] Live matrix. Ctrl+C to stop");
+static void cmd_loop(void){
+    char line[256];
     while(1){
-        system("clear");
-        wonk_println("=== WONKAVATOR MATRIX WATCH ===");
-        matrix_scan();
-        sleep(5);
+        wonk_print("[LEVIATHAN] CLI Ready. Type 'help' > ");
+        if(!fgets(line, sizeof(line), stdin)) break;
+        line[strcspn(line, "\n")] = 0;
+        
+        char* cmd = strtok(line, " ");
+        if(!cmd) continue;
+        
+        if(strcmp(cmd, "help") == 0) print_help();
+        else if(strcmp(cmd, "scan") == 0) port_scan(strtok(NULL, " "));
+        else if(strcmp(cmd, "carpet") == 0) carpet_bomb(strtok(NULL, " "));
+        else if(strcmp(cmd, "ai-trace") == 0) ai_trace(strtok(NULL, " "));
+        else if(strcmp(cmd, "kernel") == 0) kernel_switch(strtok(NULL, " "));
+        else if(strcmp(cmd, "enum") == 0) general_enum();
+        else if(strcmp(cmd, "matrix") == 0) matrix_scan();
+        else if(strcmp(cmd, "watch") == 0) watch_matrix();
+        else if(strcmp(cmd, "orch") == 0) orchestrator_run();
+        else if(strcmp(cmd, "snapshot") == 0) snapshot_take();
+        else if(strcmp(cmd, "diff") == 0) snapshot_diff();
+        else if(strcmp(cmd, "mcu") == 0) mcu_enum();
+        else if(strcmp(cmd, "exit") == 0) break;
+        else wonk_println("Unknown. Type 'help'");
     }
+}
+
+int main(void){
+    cmd_loop();
+    return 0;
 }
