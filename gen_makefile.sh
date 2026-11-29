@@ -1,8 +1,5 @@
 #!/bin/bash
 set -e
-
-echo "Generating Makefile for wonkavatorOS 0.9.1-ADMIRALTY"
-
 cat > Makefile << 'EOF'
 CC = gcc
 ARM_CC = arm-none-eabi-gcc
@@ -14,9 +11,8 @@ LDFLAGS = -pthread
 BUILD_HOST = build_host
 BUILD_BARE = build_bare
 
-SRC = $(wildcard src/*.c) $(wildcard src/kernels/*.c) $(wildcard src/leviathan/*.c) $(wildcard sim/*.c)
-HOST_OBJ = $(patsubst %.c,$(BUILD_HOST)/%.o,$(SRC))
-HOST_OBJ := $(filter-out $(BUILD_HOST)/src/platform_bare.o,$(HOST_OBJ)) # remove bare from host
+HOST_SRC = $(wildcard src/*.c) $(wildcard src/kernels/*.c) $(wildcard src/leviathan/*.c) $(wildcard sim/*.c)
+HOST_OBJ = $(patsubst %.c,$(BUILD_HOST)/%.o,$(HOST_SRC))
 
 BARE_SRC = src/kernels/hybrid.c src/platform_bare.c sim/sim_mcu.c sim/sim_net.c sim/sim_net_matrix.c sim/sim_node.c
 BARE_OBJ = $(patsubst %.c,$(BUILD_BARE)/%.o,$(BARE_SRC))
@@ -50,6 +46,4 @@ clean:
 
 .PHONY: all clean
 EOF
-
 chmod +x Makefile
-echo "Makefile generated. Run: make clean && make"
