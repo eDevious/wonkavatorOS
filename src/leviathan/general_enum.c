@@ -1,6 +1,6 @@
 #include "kernel.h"
 #include <stdio.h>
-#include <stdlib.h>  // <-- THIS WAS MISSING
+#include <stdlib.h>
 #include <sys/utsname.h>
 
 void general_enum(void){
