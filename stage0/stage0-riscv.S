@@ -1,4 +1,3 @@
-.globl _start
-_start:
-    li a0, 0xAA
-    ret
+// RISC-V Boot stub
+.global _start
+_start: nop
