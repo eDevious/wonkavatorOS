@@ -1,2 +1,6 @@
-#include "platform.h"
-void sim_node_run(int id){ printf("[SIM] Node %d online\n", id); }
+#include <stdio.h>
+#include "leviathan.h"
+
+void sim_node_init(void){
+    printf("[SIM-NODE] 11 Virtual Nodes online\n");
+}
